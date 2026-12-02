@@ -81,12 +81,12 @@ class CustomValidation
         return $row->findAll() == null;
     }
 
-    public function greater(?string $str, ?string $field = null, array $data)
+    public function greater(?string $str, string $field, array $data): bool
     {
         return $str > $data[$field];
     }
 
-    public function smaller(?string $str, ?string $field = null, array $data)
+    public function smaller(?string $str, string $field, array $data): bool
     {
         return $str < $data[$field];
     }
