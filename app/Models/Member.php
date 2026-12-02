@@ -42,7 +42,14 @@ class Member extends Model
     {
         helper('text');
 
-        $data['data']['id'] = $data['id'] ?? random_string(len: 10) . uniqid('me');
+        if (isset($data['id'])) {
+            // Update: the primary key comes from the WHERE clause, never overwrite it.
+            unset($data['data']['id']);
+        } else {
+            // Insert: keep an explicitly given id (e.g. an accepted registrar keeps
+            // their registration id), otherwise generate a new one.
+            $data['data']['id'] ??= random_string(len: 10) . uniqid('me');
+        }
         $data['data']['name'] = ucwords(strtolower($data['data']['name']));
         $data['data']['class'] = strtoupper($data['data']['class']);
         $data['data']['birthplace'] = ucwords(strtolower($data['data']['birthplace']));

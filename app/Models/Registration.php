@@ -5,7 +5,6 @@ namespace App\Models;
 use CodeIgniter\Model;
 use Config\Validation;
 
-use function PHPSTORM_META\map;
 
 class Registration extends Model
 {
@@ -63,7 +62,7 @@ class Registration extends Model
     {
         helper('text');
         
-        $data['data']['id'] = $data['id'] ?? random_string(len: 10) . uniqid('re');
+        $data['data']['id'] ??= random_string(len: 10) . uniqid('re');
         $data['data']['name'] = ucwords(strtolower($data['data']['name']));
         $data['data']['class'] = strtoupper($data['data']['class']);
         $data['data']['birthplace'] = ucwords(strtolower($data['data']['birthplace']));
@@ -108,9 +107,9 @@ class Registration extends Model
             ->groupBy('registrars.recruitment_id')
             ->findAll();
 
-        $gender = $this->mapStatistic($registrarGender);
-        $class = $this->mapStatistic($registrarClass);
-        $recruitments = $this->mapStatistic($recruitmentHistory);
+        $gender = $this->mapStatistic($registrarGender, 'labels');
+        $class = $this->mapStatistic($registrarClass, 'labels');
+        $recruitments = $this->mapStatistic($recruitmentHistory, 'categories');
 
         return [
             'registrars' => [
@@ -121,11 +120,16 @@ class Registration extends Model
         ];
     }
 
-    public function mapStatistic($data)
+    /**
+     * Converts rows like [['labels' => 'A', 'series' => '2'], ...]
+     * into ['labels' => ['A', ...], 'series' => [2, ...]] for the charts.
+     * Also works when there are zero or only one row.
+     */
+    public function mapStatistic(array $data, string $labelKey): array
     {
-        $result = array_combine(array_keys($data[0]), array_map(null, ...array_values($data)));
-        $result['series'] = array_map('intval', $result['series']);
-
-        return $result;
+        return [
+            $labelKey => array_column($data, $labelKey),
+            'series'  => array_map('intval', array_column($data, 'series')),
+        ];
     }
 }
